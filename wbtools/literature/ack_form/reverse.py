@@ -49,15 +49,19 @@ def _entities(entity_type: str, tags: List[dict]) -> Optional[str]:
     positive = [tag for tag in section if not _blank(tag.get("entity")) and not tag.get("negated")]
     if not positive:
         return "" if any(_blank(tag.get("entity")) and tag.get("negated") for tag in section) else None
+    # each tag's note is its own entity (author._note), so the tags in creation order give the author's order. A note
+    # written before SCRUM-3873 lists the whole section, one entity per line, until the ACKnowledge sync rewrites it
     names: Dict[str, Optional[str]] = {}
-    for line in (positive[0].get("note") or "").split("\n"):
-        match = _NOTE_LINE.match(line.strip())
-        if match:
-            names[match.group(2)] = match.group(1)
-        elif line.strip():
-            names[line.strip()] = None
-    curies = [curie for curie in names if any(tag["entity"] == curie for tag in positive)]
-    curies += sorted({tag["entity"] for tag in positive} - set(curies))
+    for tag in sorted(positive, key=lambda t: t.get("topic_entity_tag_id") or 0):
+        for line in (tag.get("note") or "").split("\n"):
+            match = _NOTE_LINE.match(line.strip())
+            if match:
+                names.setdefault(match.group(2), match.group(1))
+            elif line.strip():
+                names.setdefault(line.strip(), None)
+    entities = {tag["entity"] for tag in positive}
+    curies = [curie for curie in names if curie in entities]
+    curies += sorted(entities - set(curies))
     return ITEM_SEPARATOR.join(_form_item(entity_type, curie, names.get(curie)) for curie in curies)
 
 

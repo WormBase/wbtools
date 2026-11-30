@@ -36,8 +36,10 @@ def _date(contributed: Optional[str], row_ts: Optional[str], joinkey: str, data:
     return contributed or row_ts or data.lasttouched.get(joinkey) or None
 
 
-def _note(entities) -> str:
-    return "\n".join(f"{e.published_as} ( {e.curie} )" if e.published_as else e.curie for e in entities)
+def _note(entity) -> str:
+    """the entity as the author entered it, "<name> ( <curie> )" (the curie alone without a name): the tag keeps
+    what the author submitted even after the entity is renamed or merged (SCRUM-3873)"""
+    return f"{entity.published_as} ( {entity.curie} )" if entity.published_as else entity.curie
 
 
 def author_entity_tags(joinkey: str, curie: str, data: CaltechData) -> Tuple[List[dict], List[Tuple[str, str]]]:
@@ -69,7 +71,7 @@ def author_entity_tags(joinkey: str, curie: str, data: CaltechData) -> Tuple[Lis
             for entity in afp_entities:
                 tag(afp.timestamp, entity_type=entity_type.topic, entity=entity.curie, species=entity.species,
                     entity_id_validation="alliance", negated=False, data_novelty=NOVELTY_EXISTING,
-                    note=_note(afp_entities))
+                    note=_note(entity))
             for entity in removed:
                 tag(afp.timestamp, entity_type=entity_type.topic, entity=entity.curie, species=entity.species,
                     entity_id_validation="alliance", negated=True, data_novelty=NOVELTY_EXISTING)

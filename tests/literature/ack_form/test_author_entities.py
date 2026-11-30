@@ -57,6 +57,14 @@ def test_one_tag_set_per_contributor():
     assert all(t["entity"] == "WB:WBGene00000239" for t in tags)
 
 
+def test_each_entity_tag_notes_only_its_own_entity():
+    data = ack({"afp_genestudied": {PAPER: Row("00000239;%;bas-1 | 00000403", TS)}},
+               gene_taxon={"WB:WBGene00000239": ELEGANS, "WB:WBGene00000403": ELEGANS})
+    tags, _ = author_entity_tags(PAPER, CURIE, data)
+    assert [(t["entity"], t["note"]) for t in tags] == [
+        ("WB:WBGene00000239", "bas-1 ( WB:WBGene00000239 )"), ("WB:WBGene00000403", "WB:WBGene00000403")]
+
+
 def test_other_species_and_empty_species():
     data = ack({"afp_species": {PAPER: Row("", TS)},
                 "afp_otherspecies": {PAPER: Row('[{"id":1,"name":"Rhizobium sp."},{"id":2,"name":"X y"}]', TS)}})

@@ -75,15 +75,24 @@ def test_removed_entity_is_deleted_for_every_contributor():
     assert sorted(batch.delete) == [5, 6] and batch.create == [] and batch.update == []
 
 
-def test_added_entity_creates_and_updates_section_notes():
-    both = "ctl-1 ( WB:WBGene00000830 )\naap-1 ( WB:WBGene00000002 )"
-    template = [gene_tag("WB:WBGene00000830", both), gene_tag("WB:WBGene00000002", both)]
+def test_added_entity_is_created_and_leaves_the_other_tags_alone():
+    template = [TEMPLATE[0], gene_tag("WB:WBGene00000002", "aap-1 ( WB:WBGene00000002 )")]
     abc_tags = [abc(TEMPLATE[0], 1, "WBPerson1"), abc(TEMPLATE[0], 2, "WBPerson2")]
     batch = plan(template, abc_tags, ["WBPerson1", "WBPerson2"], sections=section_keys(["afp_genestudied"]))
-    assert sorted((t["entity"], t["created_by"]) for t in batch.create) == [
-        ("WB:WBGene00000002", "WBPerson1"), ("WB:WBGene00000002", "WBPerson2")]
-    assert sorted(u["topic_entity_tag_id"] for u in batch.update) == [1, 2]
-    assert all(u["changes"] == {"note": both, "updated_by": "WBPerson2"} for u in batch.update)
+    assert sorted((t["entity"], t["created_by"], t["note"]) for t in batch.create) == [
+        ("WB:WBGene00000002", "WBPerson1", "aap-1 ( WB:WBGene00000002 )"),
+        ("WB:WBGene00000002", "WBPerson2", "aap-1 ( WB:WBGene00000002 )")]
+    assert batch.update == [] and batch.delete == []
+
+
+def test_section_list_note_is_replaced_by_the_entity_note():
+    """a note written before SCRUM-3873 lists the whole section: the next save rewrites it in place"""
+    both = "ctl-1 ( WB:WBGene00000830 )\naap-1 ( WB:WBGene00000002 )"
+    abc_tags = [abc(gene_tag("WB:WBGene00000830", both), 1, "WBPerson1")]
+    batch = plan([TEMPLATE[0]], abc_tags, ["WBPerson1"], sections=section_keys(["afp_genestudied"]))
+    assert batch.create == [] and batch.delete == []
+    assert batch.update == [{"topic_entity_tag_id": 1,
+                             "changes": {"note": "ctl-1 ( WB:WBGene00000830 )", "updated_by": "WBPerson2"}}]
 
 
 def test_unsaved_sections_are_left_alone():

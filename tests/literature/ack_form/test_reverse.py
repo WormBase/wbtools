@@ -90,6 +90,19 @@ def test_entities_keep_the_author_order_and_names():
     assert afp_values_from_tags(_tags("afp_strain", "N2"))["afp_strain"] == "WBStrain00000001;%;N2"
 
 
+def test_entities_follow_the_tag_order_in_the_abc():
+    tags = _tags("afp_genestudied", "00000830;%;ctl-1 | 00000002;%;aap-1")
+    from_abc = [dict(tags[1], topic_entity_tag_id=7), dict(tags[0], topic_entity_tag_id=8)]
+    assert afp_values_from_tags(from_abc)["afp_genestudied"] == "00000002;%;aap-1 | 00000830;%;ctl-1"
+
+
+def test_section_list_notes_written_before_scrum_3873_are_still_read():
+    both = "ctl-1 ( WB:WBGene00000830 )\naap-1 ( WB:WBGene00000002 )"
+    tags = [dict(tag, note=both, topic_entity_tag_id=i)
+            for i, tag in enumerate(_tags("afp_genestudied", "00000002;%;aap-1 | 00000830;%;ctl-1"), 1)]
+    assert afp_values_from_tags(tags)["afp_genestudied"] == "00000830;%;ctl-1 | 00000002;%;aap-1"
+
+
 def test_removed_pipeline_entities_are_not_author_entities():
     data = make_data(tables={"afp_genestudied": {PAPER: Row("00000830;%;ctl-1", TS)},
                              "tfp_genestudied": {PAPER: Row("00000830;%;ctl-1 | 00000002;%;aap-1", TS)}},
