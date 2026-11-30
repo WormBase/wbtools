@@ -28,13 +28,27 @@ def test_partial_submission_is_in_scope():
     assert len(tags) == 1 and tags[0]["created_by"] == "unknown_author"
 
 
-def test_empty_lists_give_topic_tags_and_no_entity_negations():
+def test_emptied_list_negates_the_topic_and_each_removed_pipeline_entity():
     data = ack({"afp_strain": {PAPER: Row("", TS)}, "afp_otherstrain": {PAPER: Row(EMPTY_OTHER, TS)},
-                "tfp_strain": {PAPER: Row("WBStrain1;%;N2", TS)}}, **STRAINS)
+                "tfp_strain": {PAPER: Row("WBStrain1;%;N2 | WBStrain2;%;CB4856", TS)}}, **STRAINS)
     tags, _ = author_entity_tags(PAPER, CURIE, data)
-    assert sorted((t["negated"], t["data_novelty"], "entity" in t) for t in tags) == [
-        (True, "ATP:0000228", False), (True, "ATP:0000334", False)]
+    assert sorted((t["negated"], t["data_novelty"], t.get("entity", "")) for t in tags) == [
+        (True, "ATP:0000228", ""), (True, "ATP:0000334", ""),
+        (True, "ATP:0000334", "WB:WBStrain1"), (True, "ATP:0000334", "WB:WBStrain2")]
     assert all(t["topic"] == "ATP:0000027" and t["source_method"] == "ACKnowledge_form" for t in tags)
+
+
+def test_empty_list_without_pipeline_entities_gives_only_the_topic_tag():
+    data = ack({"afp_strain": {PAPER: Row("", TS)}, "tfp_strain": {PAPER: Row("", TS)}}, **STRAINS)
+    tags, _ = author_entity_tags(PAPER, CURIE, data)
+    assert [(t["negated"], "entity" in t) for t in tags] == [(True, False)]
+
+
+def test_section_not_answered_gives_no_negations():
+    data = ack({"afp_genestudied": {PAPER: Row("", TS)}, "tfp_strain": {PAPER: Row("WBStrain1;%;N2", TS)}},
+               **STRAINS)
+    tags, _ = author_entity_tags(PAPER, CURIE, data)
+    assert all(t["topic"] != "ATP:0000027" for t in tags)
 
 
 def test_removed_pipeline_entity_is_negated():

@@ -85,6 +85,19 @@ def test_added_entity_is_created_and_leaves_the_other_tags_alone():
     assert batch.update == [] and batch.delete == []
 
 
+def test_emptied_list_flips_the_entity_tag_and_creates_the_topic_tag():
+    """SCRUM-3873: an emptied list keeps a negated tag per removed pipeline entity besides the negated topic tag"""
+    topic_tag = {"topic": GENE, "negated": True, "data_novelty": EXISTING, "source_method": "ACKnowledge_form",
+                 "created_by": UNKNOWN_AUTHOR, "updated_by": UNKNOWN_AUTHOR}
+    template = [gene_tag("WB:WBGene00000830", None, negated=True), topic_tag]
+    batch = plan(template, [abc(TEMPLATE[0], 1, "WBPerson1")], ["WBPerson1"],
+                 sections=section_keys(["afp_genestudied"]))
+    assert batch.update == [{"topic_entity_tag_id": 1,
+                             "changes": {"negated": True, "note": None, "updated_by": "WBPerson2"}}]
+    assert [(t["topic"], "entity" in t, t["negated"]) for t in batch.create] == [(GENE, False, True)]
+    assert batch.delete == []
+
+
 def test_section_list_note_is_replaced_by_the_entity_note():
     """a note written before SCRUM-3873 lists the whole section: the next save rewrites it in place"""
     both = "ctl-1 ( WB:WBGene00000830 )\naap-1 ( WB:WBGene00000002 )"

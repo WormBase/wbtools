@@ -112,6 +112,16 @@ def test_removed_pipeline_entities_are_not_author_entities():
     assert afp_values_from_tags(tags)["afp_genestudied"] == "00000830;%;ctl-1"
 
 
+def test_emptied_list_reads_back_empty():
+    data = make_data(tables={"afp_genestudied": {PAPER: Row("", TS)},
+                             "tfp_genestudied": {PAPER: Row("00000830;%;ctl-1 | 00000002;%;aap-1", TS)}},
+                     ack_papers={PAPER}, **LOOKUPS)
+    tags = author_tags(PAPER, CURIE, data)[0]
+    assert sorted(t.get("entity", "") for t in tags if t.get("negated")) == [
+        "", "WB:WBGene00000002", "WB:WBGene00000830"]
+    assert afp_values_from_tags(tags)["afp_genestudied"] == ""
+
+
 def test_no_tags_means_unanswered():
     values = afp_values_from_tags([])
     assert set(values) == READ_FROM_ABC

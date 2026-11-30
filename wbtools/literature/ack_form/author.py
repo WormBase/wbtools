@@ -53,14 +53,16 @@ def author_entity_tags(joinkey: str, curie: str, data: CaltechData) -> Tuple[Lis
         afp = data.tables.get(entity_type.afp_table, {}).get(joinkey)
         other = data.tables.get(entity_type.other_table, {}).get(joinkey) if entity_type.other_table else None
         tfp = data.tables.get(entity_type.tfp_table, {}).get(joinkey)
-        afp_entities, removed = [], []
+        afp_entities, afp_problems, removed = [], [], []
         if afp is not None and afp.data:
             afp_entities, afp_problems = parse_entities(entity_type.name, afp.data, data)
             problems.extend((entity_type.topic, f"{entity_type.afp_table}: {p}") for p in afp_problems)
-            # an unresolved author item could be any of the pipeline entities: no "removed" negations then
-            if tfp is not None and tfp.data and not afp_problems:
-                kept = {e.curie for e in afp_entities}
-                removed = [e for e in parse_entities(entity_type.name, tfp.data, data)[0] if e.curie not in kept]
+        # each pipeline entity the author removed gets a negated tag, also when the author emptied the list, which
+        # keeps its negated topic tag as well (SCRUM-3873). An unresolved author item could be any of the pipeline
+        # entities: no "removed" negations then
+        if afp is not None and tfp is not None and tfp.data and not afp_problems:
+            kept = {e.curie for e in afp_entities}
+            removed = [e for e in parse_entities(entity_type.name, tfp.data, data)[0] if e.curie not in kept]
         names = other_names(other.data) if other is not None else []
         for who, contributed in paper_authors:
             def tag(row_ts, **fields):
