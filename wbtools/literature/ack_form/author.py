@@ -4,8 +4,9 @@ import re
 from typing import List, Optional, Tuple
 
 from wbtools.literature.ack_form.caltech import CaltechData
-from wbtools.literature.ack_form.constants import (ACK_FORM, ACK_START, DATATYPE_FLAGS, EMPTY_OTHER,
-                                                   ENTITY_TYPES, NOVELTY_EXISTING, NOVELTY_NEW_TO_DB)
+from wbtools.literature.ack_form.constants import (ACK_FORM, ACK_START, CONTEXT_CLASSIFICATION, CONTEXT_ENTITY,
+                                                   DATATYPE_FLAGS, EMPTY_OTHER, ENTITY_TYPES, NOVELTY_EXISTING,
+                                                   NOVELTY_NEW_TO_DB)
 from wbtools.literature.ack_form.entities import other_names, other_note, parse_entities
 from wbtools.literature.ack_form.tags import author_key, make_tag
 
@@ -73,17 +74,19 @@ def author_entity_tags(joinkey: str, curie: str, data: CaltechData) -> Tuple[Lis
             for entity in afp_entities:
                 tag(afp.timestamp, entity_type=entity_type.topic, entity=entity.curie, species=entity.species,
                     entity_id_validation="alliance", negated=False, data_novelty=NOVELTY_EXISTING,
-                    note=_note(entity))
+                    data_context=CONTEXT_ENTITY, note=_note(entity))
             for entity in removed:
                 tag(afp.timestamp, entity_type=entity_type.topic, entity=entity.curie, species=entity.species,
-                    entity_id_validation="alliance", negated=True, data_novelty=NOVELTY_EXISTING)
+                    entity_id_validation="alliance", negated=True, data_novelty=NOVELTY_EXISTING,
+                    data_context=CONTEXT_ENTITY)
             if afp is not None and afp.data == "":
-                tag(afp.timestamp, negated=True, data_novelty=NOVELTY_EXISTING)
+                tag(afp.timestamp, negated=True, data_novelty=NOVELTY_EXISTING, data_context=CONTEXT_CLASSIFICATION)
             if names:
-                tag(other.timestamp, negated=False, data_novelty=NOVELTY_NEW_TO_DB,
+                tag(other.timestamp, negated=False, data_novelty=NOVELTY_NEW_TO_DB, data_context=CONTEXT_CLASSIFICATION,
                     note=other_note(other.data) or "\n".join(names))
             elif other is not None and other.data == EMPTY_OTHER:
-                tag(other.timestamp, negated=True, data_novelty=NOVELTY_NEW_TO_DB)
+                tag(other.timestamp, negated=True, data_novelty=NOVELTY_NEW_TO_DB,
+                    data_context=CONTEXT_CLASSIFICATION)
     return tags, problems
 
 
@@ -162,7 +165,8 @@ def author_flag_tags(joinkey: str, curie: str, data: CaltechData) -> List[dict]:
         negated, note = convert_flag(flag.datatype, row.data)
         for who, contributed in authors(joinkey, data):
             tags.append(make_tag(reference_curie=curie, source_method=ACK_FORM, topic=flag.topic, negated=negated,
-                                 data_novelty=flag.novelty, note=note or None, created_by=who,
+                                 data_novelty=flag.novelty, data_context=CONTEXT_CLASSIFICATION, note=note or None,
+                                 created_by=who,
                                  date_created=_date(contributed, row.timestamp, joinkey, data)))
     return _merge_notes(tags)
 

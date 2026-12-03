@@ -36,6 +36,11 @@ def test_emptied_list_negates_the_topic_and_each_removed_pipeline_entity():
         (True, "ATP:0000228", ""), (True, "ATP:0000334", ""),
         (True, "ATP:0000334", "WB:WBStrain1"), (True, "ATP:0000334", "WB:WBStrain2")]
     assert all(t["topic"] == "ATP:0000027" and t["source_method"] == "ACKnowledge_form" for t in tags)
+    # the data_context of the ACKnowledge_pipeline tags, so the author's answers validate them: experimentally
+    # studied entity with an entity, experimental data on the topic-only tags
+    assert sorted((t.get("entity", ""), t["data_novelty"], t["data_context"]) for t in tags) == [
+        ("", "ATP:0000228", "ATP:0000405"), ("", "ATP:0000334", "ATP:0000405"),
+        ("WB:WBStrain1", "ATP:0000334", "ATP:0000406"), ("WB:WBStrain2", "ATP:0000334", "ATP:0000406")]
 
 
 def test_empty_list_without_pipeline_entities_gives_only_the_topic_tag():

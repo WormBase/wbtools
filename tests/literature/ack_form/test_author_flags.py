@@ -48,6 +48,8 @@ def test_flag_tags_per_author():
     assert by_topic["ATP:0000096"]["negated"] is True and "note" not in by_topic["ATP:0000096"]
     assert by_topic["ATP:0000096"]["data_novelty"] == "ATP:0000229"
     assert all(t["created_by"] == "WBPerson5" and t["date_created"] == "2024-02-01T00:00:00" for t in tags)
+    # experimental data, as the ACKnowledge_pipeline's data-type tags, so the author's answers validate them
+    assert {t["data_context"] for t in tags} == {"ATP:0000405"}
 
 
 def test_partial_submission_keeps_its_flags():
