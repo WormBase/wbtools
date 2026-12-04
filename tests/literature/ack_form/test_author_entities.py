@@ -39,7 +39,7 @@ def test_emptied_list_negates_the_topic_and_each_removed_pipeline_entity():
     # the data_context of the ACKnowledge_pipeline tags, so the author's answers validate them: experimentally
     # studied entity with an entity, experimental data on the topic-only tags
     assert sorted((t.get("entity", ""), t["data_novelty"], t["data_context"]) for t in tags) == [
-        ("", "ATP:0000228", "ATP:0000405"), ("", "ATP:0000334", "ATP:0000405"),
+        ("", "ATP:0000228", "ATP:0000406"), ("", "ATP:0000334", "ATP:0000406"),
         ("WB:WBStrain1", "ATP:0000334", "ATP:0000406"), ("WB:WBStrain2", "ATP:0000334", "ATP:0000406")]
 
 

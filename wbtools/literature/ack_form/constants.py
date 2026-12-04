@@ -32,11 +32,12 @@ NOVELTY_NEW_TO_DB = "ATP:0000228"
 NOVELTY_CLASSIFICATION = "ATP:0000335"
 NOVELTY_ANTIBODY = "ATP:0000229"
 # the data_context of the ACKnowledge tags, the same for the ACKnowledge_pipeline and the ACKnowledge_form tags so
-# that the author's answers validate the pipeline's: experimentally studied entity on a tag with an entity, experimental
-# data on a topic-only tag (data-type flags, "none found", "other" answers), the ABC's WB defaults (SCRUM-6815).
-# ATP:0000325 is deprecated and has no place in the ATP hierarchy, so a tag that carries it validates nothing
+# that the author's answers validate the pipeline's: experimentally studied data on every tag, with or without an
+# entity (data-type flags, "none found", "other" answers), the ABC's WB default for every tag since 2026-12-04
+# (SCRUM-6815), so a topic tag makes the same claim as the entity tags. ATP:0000325 is deprecated and has no place in
+# the ATP hierarchy, so a tag that carries it validates nothing
 CONTEXT_ENTITY = "ATP:0000406"
-CONTEXT_CLASSIFICATION = "ATP:0000405"
+CONTEXT_CLASSIFICATION = "ATP:0000406"
 
 SPECIES_TOPIC = "ATP:0000123"
 DEFAULT_TRANSGENE_TAXON = "NCBITaxon:6239"

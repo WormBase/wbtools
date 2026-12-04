@@ -60,7 +60,7 @@ class TestGetAbcPaperTags(unittest.TestCase):
     def test_entities_and_their_tag_fields_by_source(self, *_):
         result, _ = self.fetch({"AGRKB:1": [
             tag("ATP:0000005", "WB:WBGene00002974", "lev-1", entity_type="ATP:0000005", species="NCBITaxon:6239",
-                entity_id_validation="alliance", data_novelty="ATP:0000334", data_context="ATP:0000325"),
+                entity_id_validation="alliance", data_novelty="ATP:0000334", data_context="ATP:0000406"),
             tag("ATP:0000005", "WB:WBGene00000001", "aap-1", source=ACK)]})
         paper = result["AGRKB:1"]
         self.assertEqual(paper["entities"][EXTRACTOR]["gene"], [("WB:WBGene00002974", "lev-1")])
@@ -68,7 +68,7 @@ class TestGetAbcPaperTags(unittest.TestCase):
         self.assertEqual(paper["entity_tag_fields"][EXTRACTOR]["WB:WBGene00002974"],
                          {"topic": "ATP:0000005", "entity_type": "ATP:0000005", "species": "NCBITaxon:6239",
                           "entity_id_validation": "alliance", "data_novelty": "ATP:0000334",
-                          "data_context": "ATP:0000325"})
+                          "data_context": "ATP:0000406"})
         self.assertTrue(paper["has_ack_pipeline_entity_tags"])
 
     def test_first_tag_of_an_entity_gives_its_fields(self, *_):
@@ -98,10 +98,10 @@ class TestGetAbcPaperTags(unittest.TestCase):
     def test_classification_fields_are_kept(self, *_):
         result, _ = self.fetch({"AGRKB:1": [
             tag("ATP:0000082", source=CLASSIFIER, level="LOW", score=0.62, model_version=2,
-                data_novelty="ATP:0000335", data_context="ATP:0000323")]})
+                data_novelty="ATP:0000335", data_context="ATP:0000406")]})
         self.assertEqual(result["AGRKB:1"]["classifications"][CLASSIFIER]["ATP:0000082"],
                          {"negated": False, "confidence_level": "LOW", "confidence_score": 0.62,
-                          "data_novelty": "ATP:0000335", "data_context": "ATP:0000323", "ml_model_version": 2,
+                          "data_novelty": "ATP:0000335", "data_context": "ATP:0000406", "ml_model_version": 2,
                           "date_created": "2026-01-01T00:00:00"})
 
     def test_latest_model_wins(self, *_):
